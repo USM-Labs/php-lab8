@@ -1,0 +1,60 @@
+{% if flash %}
+    <p class="success">{{ flash }}</p>
+{% endif %}
+
+{% if errors %}
+    <div class="errors">
+        <strong>Исправьте ошибки:</strong>
+        <ul>
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<section>
+    <h2>{{ formTitle }}</h2>
+    <form method="post" action="{{ formAction }}">
+        <input type="hidden" name="view" value="{{ view }}">
+        <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+
+        <label for="title">Заголовок</label>
+        <input id="title" name="title" type="text" minlength="3" maxlength="80" required value="{{ formData.title|default('') }}">
+
+        <label for="author">Автор</label>
+        <input id="author" name="author" type="text" minlength="2" maxlength="60" required value="{{ formData.author|default('') }}">
+
+        <label for="category_id">Категория</label>
+        <select id="category_id" name="category_id" required>
+            {% for category in categories %}
+                <option value="{{ category.id }}" {% if category.id == formData.category_id|default('') %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="mood">Настроение</label>
+        <select id="mood" name="mood" required>
+            {% for value, label in moods %}
+                <option value="{{ value }}" {% if value == formData.mood|default('') %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="confession">Текст признания</label>
+        <textarea id="confession" name="confession" minlength="10" maxlength="1000" required>{{ formData.confession|default('') }}</textarea>
+
+        <label for="created_at">Дата создания</label>
+        <input id="created_at" name="created_at" type="date" required value="{{ formData.created_at|default('') }}">
+
+        <label class="checkbox">
+            <input type="checkbox" name="visibility" value="public" {% if formData.visibility|default('') == 'public' %}checked{% endif %}>
+            Можно показывать публично
+        </label>
+
+        <div class="buttons">
+            <button type="submit">{{ submitLabel }}</button>
+            {% if pageMode == 'edit' %}
+                <a class="link-button" href="index.php?view={{ view }}">Назад к списку</a>
+            {% endif %}
+        </div>
+    </form>
+</section>

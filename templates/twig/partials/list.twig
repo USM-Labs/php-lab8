@@ -1,0 +1,54 @@
+<section>
+    <h2>Список записей</h2>
+
+    <form method="get" action="index.php" class="search-form">
+        <input type="hidden" name="view" value="{{ view }}">
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <input type="text" name="q" placeholder="Поиск по заголовку, автору или тексту" value="{{ search }}">
+        <button type="submit">Найти</button>
+    </form>
+
+    <p class="sort">
+        Сортировка:
+        <a href="index.php?view={{ view }}&sort=created_at">по дате</a>
+        <a href="index.php?view={{ view }}&sort=category">по категории</a>
+        <a href="index.php?view={{ view }}&sort=author">по автору</a>
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Заголовок</th>
+                <th>Автор</th>
+                <th>Категория</th>
+                <th>Настроение</th>
+                <th>Публичность</th>
+                <th>Текст</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for note in notes %}
+                <tr>
+                    <td>{{ note.created_at }}</td>
+                    <td>{{ note.title }}</td>
+                    <td>{{ note.author }}</td>
+                    <td>{{ note.category_name }}</td>
+                    <td>{{ note.mood|mood_icon }} {{ moods[note.mood]|default(note.mood) }}</td>
+                    <td>{{ note.visibility }}</td>
+                    <td>{{ note.confession|nl2br }}</td>
+                    <td>
+                        <a href="edit.php?id={{ note.id }}&view={{ view }}">Редактировать</a>
+                        <form method="post" action="delete.php" class="inline-form">
+                            <input type="hidden" name="id" value="{{ note.id }}">
+                            <input type="hidden" name="view" value="{{ view }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+                            <button type="submit">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
